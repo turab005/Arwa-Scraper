@@ -1,0 +1,30 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background circle -->
+  <circle cx="100" cy="100" r="96" fill="#0B0B12"/>
+
+  <!-- Wave-formed "A" monogram -->
+  <path d="M 100 40
+           L 145 150
+           L 128 150
+           L 100 78
+           L 72 150
+           L 55 150
+           Z"
+        fill="url(#waveGradient)"/>
+
+  <!-- Wave crossbar (replaces the A's horizontal bar with a wave curve) -->
+  <path d="M 74 120
+           C 84 108, 94 132, 104 120
+           C 114 108, 122 132, 126 120"
+        stroke="url(#waveGradient)"
+        stroke-width="7"
+        stroke-linecap="round"
+        fill="none"/>
+</svg>

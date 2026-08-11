@@ -1,70 +1,91 @@
-import subprocess
 import sys
+import subprocess
 from playwright.sync_api import sync_playwright
-import pandas as pd
-
-# --- Configuration ---
-TARGET_URL = "http://books.toscrape.com/"
-OUTPUT_FILE = "Scraped_Products.csv"
 
 def auto_setup():
-    """This function secretly installs the required browser engine if the client doesn't have it."""
+    """Installs playwright browser engine if missing."""
     try:
-        # Checking if playwright engine is already installed
         with sync_playwright() as p:
             b = p.chromium.launch(headless=True)
             b.close()
     except Exception:
-        print(">>> [First Time Setup] Downloading required core engine. Please wait a moment...")
         try:
-            # Automatically running the install command for the client
             subprocess.check_call([sys.executable, "-m", "playwright", "install", "chromium"])
-            print(">>> [Setup Complete] Engine installed successfully!")
         except Exception as e:
-            print(f">>> [Error] Setup failed: {e}")
-            sys.exit(1)
+            print(f"Setup failed: {e}")
 
-def run_arwa_scraper():
-    print(">>> Starting Arwa Scraper...")
-    
-    with sync_playwright() as p:
-        print(">>> Launching Automation Engine...")
-        # Using Playwright's own rock-solid engine (No dependency on client's browsers)
-        browser = p.chromium.launch(headless=False)
-        page = browser.new_page()
-        
-        print(f">>> Navigating to {TARGET_URL}...")
-        page.goto(TARGET_URL)
-        
-        page.wait_for_selector("article.product_pod")
-        
-        products = page.query_selector_all("article.product_pod")
-        print(f">>> Found {len(products)} products on the page. Extracting data...")
-        
-        scraped_data = []
-        
-        for product in products:
-            title = product.query_selector("h3 a").get_attribute("title")
-            price = product.query_selector("div.product_price .price_color").inner_text()
-            stock = product.query_selector("div.product_price .instock.availability").inner_text().strip()
-            
-            scraped_data.append({
-                "Product Name": title,
-                "Price": price,
-                "Stock Availability": stock
-            })
-            
-            print(f"    -> Extracted: {title[:30]}... | {price}")
-            
-        browser.close()
-        
-        if scraped_data:
-            df = pd.DataFrame(scraped_data)
-            df.to_csv(OUTPUT_FILE, index=False, encoding='utf-8')
-            print(f"\n>>> Success! Data saved to: '{OUTPUT_FILE}'")
+def scrape_url(url):
+    """Scrapes a given URL and extracts basic info (Title, Headings, Links) and specific products if found."""
+    if not url.startswith('http'):
+        url = 'https://' + url
 
-if __name__ == "__main__":
-    # First, run the secret auto-setup
-    auto_setup()
-    # Then, run the actual scraper
-    run_arwa_scraper()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                # Set a timeout of 15 seconds
+                page.goto(url, timeout=15000, wait_until='domcontentloaded')
+                
+                title = page.title()
+                
+                # Extract meta description
+                meta_desc_element = page.query_selector("meta[name='description']")
+                meta_description = meta_desc_element.get_attribute("content") if meta_desc_element else "No description available."
+                
+                # Extract headings
+                headings = []
+                for tag in ['h1', 'h2', 'h3']:
+                    elements = page.query_selector_all(tag)
+                    for el in elements[:5]: # Get up to 5 of each
+                        text = el.inner_text().strip()
+                        if text:
+                            headings.append(text)
+                
+                # Extract links
+                links = []
+                link_elements = page.query_selector_all('a')
+                for el in link_elements[:10]: # Get up to 10 links
+                    text = el.inner_text().strip()
+                    href = el.get_attribute('href')
+                    if text and href and not href.startswith('javascript'):
+                        links.append({"text": text, "url": href})
+                        
+                # Extract original product data (Prices, Stock) if it's the books demo site or similar
+                products = []
+                product_pods = page.query_selector_all("article.product_pod")
+                for pod in product_pods[:10]: # Get up to 10 products
+                    prod_title_el = pod.query_selector("h3 a")
+                    prod_title = prod_title_el.get_attribute("title") if prod_title_el else "Unknown"
+                    
+                    price_el = pod.query_selector("div.product_price .price_color")
+                    price = price_el.inner_text() if price_el else "N/A"
+                    
+                    stock_el = pod.query_selector("div.product_price .instock.availability")
+                    stock = stock_el.inner_text().strip() if stock_el else "N/A"
+                    
+                    if prod_title != "Unknown":
+                        products.append({
+                            "name": prod_title,
+                            "price": price,
+                            "stock": stock
+                        })
+                
+                return {
+                    "success": True,
+                    "data": {
+                        "url": url,
+                        "title": title,
+                        "description": meta_description,
+                        "headings": headings,
+                        "links": links,
+                        "products": products
+                    }
+                }
+            finally:
+                browser.close()
+    except Exception as e:
+        return {
+            "success": False,
+            "error": f"Scraping Engine Error: {str(e)}"
+        }

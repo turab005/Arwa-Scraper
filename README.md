@@ -1,38 +1,47 @@
-# 🕷️ Arwa Scraper — Automated Web Data Extraction Tool
+# 🕷️ Arwa Scraper — Intelligent Web Data Extraction
 
-A Python-based web scraper built with Playwright that extracts structured product data from a website and exports it to CSV.
+**Arwa Scraper** is a modern, full-stack web application built to automate data extraction from websites. It has evolved from a simple Python CLI script into a highly interactive, user-friendly tool featuring a premium glassmorphic UI, real-time currency conversion, and headless browser automation.
 
-## What It Does
+## ✨ Key Features
 
-Arwa Scraper navigates to a target webpage, waits for the content to load, and extracts:
-- Product name
-- Price
-- Stock availability
+- **Dynamic Web Scraping:** Powered by **Playwright**, the app navigates to any provided URL, waits for the DOM to render, and extracts Page Titles, Descriptions, Headings, and Links.
+- **Product Extraction Engine:** Specifically tuned to extract structured product data (Name, Price, Stock Status) from e-commerce sites (e.g., `books.toscrape.com`).
+- **Real-Time Currency Conversion:** Automatically detects foreign currencies (£, €, ৳, etc.) and fetches live exchange rates via the `open.er-api.com` API to display real-time USD ($) conversions alongside the original price.
+- **Premium UI/UX:** A stunning, responsive frontend built entirely with Vanilla HTML/CSS/JS. Features include a dark theme, glassmorphism containers, smooth CSS micro-animations, and dynamic DOM updates via Fetch API.
+- **CSV Export:** Seamlessly exports the scraped product data into a `Scraped_Products.csv` file for data analysis.
 
-The results are saved automatically to \`Scraped_Products.csv\`.
+## 🛠️ Tech Stack
 
-## Why It's Useful
+- **Backend:** Python, Flask, Playwright, Pandas
+- **Frontend:** Vanilla HTML5, CSS3, JavaScript (Fetch API)
+- **External API:** Open Exchange Rates API
 
-Businesses often need to track competitor pricing, monitor product availability, or collect structured data from websites that don't offer an API. Arwa Scraper automates this instead of manual copy-pasting, and can be adapted to scrape any site with a similar structure.
+## 🚀 How to Run Locally
 
-## Tech Stack
-- Python
-- Playwright (browser automation)
-- Pandas (CSV export)
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/your-username/arwa-scraper.git
+   cd arwa-scraper
+   ```
 
-## How to Run
+2. **Install dependencies:**
+   Make sure you have Python installed, then run:
+   ```bash
+   pip install flask playwright pandas requests
+   playwright install
+   ```
 
-\`\`\`bash
-pip install playwright pandas
-python scraper.py
-\`\`\`
+3. **Run the Flask server:**
+   ```bash
+   python app.py
+   ```
 
-The script automatically installs the required browser engine on first run, no manual browser setup needed.
+4. **Access the Web UI:**
+   Open your browser and navigate to `http://127.0.0.1:5000`
 
-## Notes
-- The current target URL is a public demo site (books.toscrape.com) used for testing.
-- The scraper is built to be easily reconfigured for other websites by updating the target URL and CSS selectors.
-- Always ensure scraping targets comply with the site's terms of service.
+## 📸 Screenshots
+
+*(Add your screenshots or a link to your video demonstration here!)*
 
 ---
-Part of the **Arwa Wave** automation toolkit.
+A product by **Arwa Wave** — Python Automation & AI Solutions.
